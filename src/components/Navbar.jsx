@@ -1,79 +1,148 @@
-import { useState } from 'react';
-import logo from '../assets/logo.png';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowRight, Menu, X } from 'lucide-react'
+import logo from '../assets/logo.webp'
+
+const navLinks = [
+  { label: 'Apps', to: '/apps', match: '/apps' },
+  { label: 'SoQuit', to: '/#work' },
+  { label: 'AI Rescue', to: '/#vibe-coding' },
+  { label: 'Process', to: '/#process' },
+  { label: 'Pricing', to: '/#hire' },
+  { label: 'About', to: '/about', match: '/about' },
+  { label: 'Journal', to: '/blog', match: '/blog' }
+]
 
 export default function Navbar() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const currentPage = location.pathname;
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation()
+  const routeKey = `${location.pathname}${location.hash}`
+  const [openRouteKey, setOpenRouteKey] = useState(null)
+  const [scrolled, setScrolled] = useState(false)
+  const mobileOpen = openRouteKey === routeKey
 
-    const handleNav = (path) => {
-        navigate(path);
-        setMobileMenuOpen(false);
-    };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-    return (
-        <nav className="nav-blur fixed top-0 left-0 right-0 z-50">
-            <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-                <div onClick={() => handleNav('/')} className="flex items-center gap-3 cursor-pointer">
-                    <img src={logo} alt="movexlabs" className="w-10 h-10 rounded-lg object-cover" />
-                    <span className="display text-xl font-bold">move<span style={{ color: 'var(--fire-2)' }}>X</span>labs</span>
-                </div>
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpenRouteKey(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
 
-                {/* Desktop Links */}
-                <div className="hidden md:flex items-center gap-8 text-sm text-[color:var(--muted)]">
-                    <span onClick={() => handleNav('/apps')} className={`nav-link hover:text-white cursor-pointer ${currentPage === '/apps' ? 'active' : ''}`}>Apps</span>
-                    <span onClick={() => handleNav('/#work')} className="nav-link hover:text-white cursor-pointer">Featured</span>
-                    <span onClick={() => handleNav('/about')} className={`nav-link hover:text-white cursor-pointer ${currentPage === '/about' ? 'active' : ''}`}>About</span>
-                    <span onClick={() => handleNav('/blog')} className={`nav-link hover:text-white cursor-pointer ${currentPage === '/blog' ? 'active' : ''}`}>Blog</span>
-                    <span onClick={() => handleNav('/#hire')} className="nav-link hover:text-white cursor-pointer">Pricing</span>
-                </div>
+  const isActive = (item) => {
+    if (item.match) return location.pathname === item.match
+    if (item.to.startsWith('/#') && location.pathname === '/') {
+      return location.hash === item.to.slice(1)
+    }
+    return false
+  }
 
-                <div className="hidden md:flex items-center">
-                    <span onClick={() => handleNav('/#hire')} className="btn-fire px-5 py-2.5 rounded-full text-sm inline-flex items-center gap-2 cursor-pointer">
-                        Start a project <i className="fa-solid fa-arrow-right text-xs"></i>
-                    </span>
-                </div>
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4 pb-6 bg-gradient-to-b from-black via-black/90 to-transparent pointer-events-none">
+      <div
+        className={`max-w-7xl mx-auto pointer-events-auto rounded-2xl border transition-[background-color,border-color,box-shadow] duration-200 ${
+          scrolled
+            ? 'bg-black/92 border-white/18 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.95)]'
+            : 'bg-black/75 border-white/12'
+        } backdrop-blur-xl`}
+      >
+        <nav aria-label="Primary Navigation" className="px-4 sm:px-5 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <img
+              src={logo}
+              alt=""
+              width="32"
+              height="32"
+              fetchPriority="high"
+              decoding="async"
+              className="w-8 h-8 object-contain"
+            />
+            <span className="display text-lg font-semibold tracking-tight text-white">
+              Move<span className="text-accent">X</span>Labs
+            </span>
+          </Link>
 
-                {/* Mobile Menu Toggle Button */}
-                <button
-                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                    aria-label="Toggle Navigation Menu"
-                    className="md:hidden w-10 h-10 rounded-xl border border-[color:var(--line)] bg-white/5 flex items-center justify-center text-white focus:outline-none active:scale-95 transition"
+          <div className="hidden lg:flex items-center gap-7">
+            {navLinks.map((item) => {
+              const active = isActive(item)
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? 'page' : undefined}
+                  className={`text-[13px] font-medium transition-colors duration-150 ${
+                    active ? 'text-accent' : 'text-white/65 hover:text-white'
+                  }`}
                 >
-                    <i className={`fa-solid ${mobileMenuOpen ? 'fa-xmark text-lg' : 'fa-bars text-base'} text-[color:var(--fire-1)]`}></i>
-                </button>
-            </div>
+                  {item.label}
+                </Link>
+              )
+            })}
+          </div>
 
-            {/* Mobile Navigation Drawer */}
-            {mobileMenuOpen && (
-                <div className="md:hidden glass border-b border-[color:var(--line)] px-6 py-6 flex flex-col gap-3 text-base font-medium bg-[#0a0807]/95 backdrop-blur-xl">
-                    <span onClick={() => handleNav('/apps')} className={`py-2.5 border-b border-white/5 flex items-center justify-between cursor-pointer ${currentPage === '/apps' ? 'text-[color:var(--fire-1)] font-semibold' : 'text-[color:var(--muted)]'}`}>
-                        Apps <i className="fa-solid fa-chevron-right text-xs opacity-50"></i>
-                    </span>
-                    <span onClick={() => handleNav('/#work')} className="py-2.5 border-b border-white/5 flex items-center justify-between text-[color:var(--muted)] cursor-pointer">
-                        Featured <i className="fa-solid fa-chevron-right text-xs opacity-50"></i>
-                    </span>
-                    <span onClick={() => handleNav('/about')} className={`py-2.5 border-b border-white/5 flex items-center justify-between cursor-pointer ${currentPage === '/about' ? 'text-[color:var(--fire-1)] font-semibold' : 'text-[color:var(--muted)]'}`}>
-                        About <i className="fa-solid fa-chevron-right text-xs opacity-50"></i>
-                    </span>
-                    <span onClick={() => handleNav('/blog')} className={`py-2.5 border-b border-white/5 flex items-center justify-between cursor-pointer ${currentPage === '/blog' ? 'text-[color:var(--fire-1)] font-semibold' : 'text-[color:var(--muted)]'}`}>
-                        Blog <i className="fa-solid fa-chevron-right text-xs opacity-50"></i>
-                    </span>
-                    <span onClick={() => handleNav('/#vibe-coding')} className="py-2.5 border-b border-white/5 flex items-center justify-between text-[color:var(--muted)] cursor-pointer">
-                        AI Prototype Finish <i className="fa-solid fa-chevron-right text-xs opacity-50"></i>
-                    </span>
-                    <span onClick={() => handleNav('/#hire')} className="py-2.5 border-b border-white/5 flex items-center justify-between text-[color:var(--muted)] cursor-pointer">
-                        Pricing <i className="fa-solid fa-chevron-right text-xs opacity-50"></i>
-                    </span>
-                    <div className="pt-3">
-                        <span onClick={() => handleNav('/#hire')} className="btn-fire w-full py-3.5 rounded-full text-center block text-sm font-semibold cursor-pointer">
-                            Start a Project <i className="fa-solid fa-arrow-right text-xs ml-1"></i>
-                        </span>
-                    </div>
-                </div>
-            )}
+          <div className="hidden lg:flex items-center shrink-0">
+            <Link
+              to="/#hire"
+              className="btn-primary-amber px-4 py-2 rounded-lg text-[13px]"
+            >
+              Start a project
+              <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpenRouteKey((prev) => (prev === routeKey ? null : routeKey))}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            className="lg:hidden w-10 h-10 rounded-xl border border-white/15 bg-black flex items-center justify-center text-white hover:border-accent/60 transition-colors"
+          >
+            {mobileOpen ? <X size={18} strokeWidth={1.75} /> : <Menu size={18} strokeWidth={1.75} />}
+          </button>
         </nav>
-    );
+
+        {mobileOpen && (
+          <div
+            id="mobile-nav-drawer"
+            className="lg:hidden border-t border-white/10 px-4 py-4 flex flex-col gap-1 bg-black rounded-b-2xl"
+          >
+            {navLinks.map((item) => {
+              const active = isActive(item)
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setOpenRouteKey(null)}
+                  className={`py-3 px-2 rounded-lg text-sm font-medium flex items-center justify-between transition-colors ${
+                    active ? 'text-accent bg-white/[0.04]' : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <ArrowRight size={14} className="opacity-45" aria-hidden="true" />
+                </Link>
+              )
+            })}
+            <div className="pt-3 mt-2 border-t border-white/10">
+              <Link
+                to="/#hire"
+                onClick={() => setOpenRouteKey(null)}
+                className="btn-primary-amber w-full py-3 rounded-xl text-sm"
+              >
+                Start a project
+                <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  )
 }

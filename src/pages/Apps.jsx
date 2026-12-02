@@ -1,73 +1,328 @@
-import React, { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ArrowUpRight, Check, Layers, ShieldCheck, Smartphone, Terminal } from 'lucide-react'
+import { MobileWidget } from '../components/MobileWidget'
+import { soquitMediaSlot } from '../data/showcaseMedia'
+import { studioApps } from '../data/studioApps'
+import { studioConfig } from '../data/studioConfig'
+import { loadGsap, setupRevealBatch } from '../lib/motion'
+
+const soquitCapabilities = [
+  'Day-by-day sobriety counter with calm visual ring',
+  'Offline-first craving log with time-of-day patterns',
+  'Real-time money saved & cigarettes skipped math',
+  'Physiological health recovery timeline',
+  'Zero ads, zero behavioral tracking, no dark patterns',
+  'Local SQLite storage—no mandatory account wall'
+]
+
+const studioBlueprints = [
+  {
+    code: 'ARCH · 01',
+    Icon: Terminal,
+    title: 'AI Prototype → Production App',
+    desc: 'Built for founders who generated screens in Cursor, Bolt, or v0 and hit the 80% wall. We refactor navigation, wire auth + database, and clear store review.',
+    stack: ['Expo Router', 'Supabase RLS', 'StoreKit 2', '2–3 Weeks']
+  },
+  {
+    code: 'ARCH · 02',
+    Icon: Smartphone,
+    title: 'Consumer Habit & Wellness MVP',
+    desc: 'High-retention mobile experiences engineered for daily return—60fps Reanimated feedback, offline resilience, haptic polish, and calm telemetry.',
+    stack: ['React Native', 'Reanimated', 'Local SQLite', '4 Weeks']
+  },
+  {
+    code: 'ARCH · 03',
+    Icon: Layers,
+    title: 'Cross-Platform Growth Build',
+    desc: 'Full iOS and Android production apps built from one shared codebase with RevenueCat paywalls, PostHog funnels, and automated Friday TestFlight drops.',
+    stack: ['iOS + Android', 'Convex / Supabase', 'RevenueCat', '6–8 Weeks']
+  }
+]
 
 export default function Apps() {
-    useEffect(() => {
-        const reveals = document.querySelectorAll('.reveal')
-        reveals.forEach(el => el.classList.remove('in'))
+  const rootRef = useRef(null)
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) {
-                    e.target.classList.add('in')
-                    observer.unobserve(e.target)
-                }
-            })
-        }, { threshold: 0.1 })
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    let cancelled = false
+    let revertFn = () => {}
 
-        const timer = setTimeout(() => {
-            reveals.forEach(el => observer.observe(el))
-        }, 100)
+    const run = async () => {
+      const motion = await loadGsap()
+      if (cancelled || !motion) return
+      const { gsap, ScrollTrigger } = motion
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.apps-hero-anim', {
+          y: 24,
+          opacity: 0,
+          duration: 0.85,
+          ease: 'power3.out',
+          stagger: 0.08,
+          clearProps: 'transform,opacity'
+        })
+        setupRevealBatch(gsap, ScrollTrigger, '[data-apps-item]')
+      }, rootRef)
+      revertFn = () => mm.revert()
+    }
 
-        return () => {
-            clearTimeout(timer)
-            observer.disconnect()
-        }
-    }, [])
+    run()
+    return () => {
+      cancelled = true
+      revertFn()
+    }
+  }, [])
 
-    const apps = [
-        { name: 'Ember', desc: 'A habit & fitness companion designed to make momentum feel effortless.', tags: ['React Native', 'iOS'], img: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80', logo: 'https://z-cdn-media.chatglm.cn/files/9bfe01ca-5930-450b-8362-58800250a14b.jpeg?auth_key=1883790895-c3450f0d8f3f492c8eb243342b8b7978-0-8dcbfab481090539746a6bb29b2473cb', logoBg: 'transparent' },
-        { name: 'FinTrack', desc: 'Personal finance and budgeting app with realtime bank integrations.', tags: ['Expo', 'Android'], img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80', logo: null, icon: 'fa-chart-line', color: '#3ECF8E' },
-        { name: 'TaskFlow', desc: 'Collaborative project management for remote teams, built for speed.', tags: ['React Native', 'Supabase'], img: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&q=80', logo: null, icon: 'fa-list-check', color: '#6C47FF' },
-        { name: 'Pulse', desc: 'Meditation and sleep tracking with custom soundscapes.', tags: ['Swift', 'Kotlin'], img: 'https://images.unsplash.com/photo-1532104164778-71f902bac67b?w=600&q=80', logo: null, icon: 'fa-heart-pulse', color: '#EC4980' },
-        { name: 'DeskPro', desc: 'A modern helpdesk ticketing system for customer support teams.', tags: ['React Native', 'Convex'], img: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=600&q=80', logo: null, icon: 'fa-briefcase', color: '#1D4AFF' },
-        { name: 'CodeCards', desc: 'Learn programming concepts through spaced repetition flashcards.', tags: ['Expo', 'iOS'], img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&q=80', logo: null, icon: 'fa-code', color: '#ffbe0b' }
-    ]
+  return (
+    <div ref={rootRef} className="bg-black text-white pt-32 sm:pt-36">
+      {/* HERO */}
+      <section className="px-6 pb-20 border-b border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-3xl">
+            <h1
+              className="apps-hero-anim display font-semibold text-white leading-[1.02]"
+              style={{ fontSize: 'clamp(2.4rem, 5.6vw, 4.6rem)' }}
+            >
+              Software we ship, maintain, and{' '}
+              <span className="text-accent">stand behind.</span>
+            </h1>
+            <p className="apps-hero-anim text-base sm:text-lg text-white/65 mt-6 leading-relaxed max-w-2xl">
+              Every mobile principle we use for founders was tested on our own releases first. No abandonware, no screenshot mockups pretending to be shipped products.
+            </p>
+          </div>
+        </div>
+      </section>
 
-    return (
-        <section className="pt-40 pb-24 px-6">
-            <div className="max-w-7xl mx-auto">
-                <div className="text-center mb-20 reveal">
-                    <div className="text-xs tracking-widest text-[color:var(--fire-1)] uppercase mb-4">— Our Portfolio</div>
-                    <h1 className="text-4xl md:text-7xl font-bold">Apps we've <span className="grad-fire">shipped</span>.</h1>
-                    <p className="text-lg text-[color:var(--muted)] max-w-xl mx-auto mt-6">From habit trackers to complex SaaS dashboards. Here are some of the products we've brought to life.</p>
+      {/* FLAGSHIP LIVE PRODUCT: SOQUIT */}
+      <section className="py-20 md:py-28 px-6 border-b border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="rounded-2xl border border-white/14 bg-black p-6 sm:p-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-5">
+                <div className="flex items-center gap-4 mb-6">
+                  <img
+                    src="/soquit-logo.webp"
+                    alt="SoQuit app icon showing pixel-art golden lock and eye mark"
+                    width="60"
+                    height="60"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-15 h-15 rounded-2xl object-cover"
+                  />
+                  <div>
+                    <div className="flex items-baseline gap-3">
+                      <h2 className="display text-3xl font-semibold text-white">SoQuit</h2>
+                      <span className="font-mono-tech text-xs text-accent">
+                        Live · v2.1
+                      </span>
+                    </div>
+                    <p className="font-mono-tech text-xs text-white/45 mt-1">
+                      Health &amp; Habit Companion · Android
+                    </p>
+                  </div>
                 </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {apps.map((app, i) => (
-                        <a href="#" key={i} className="app-card glass rounded-3xl overflow-hidden block reveal" style={{ transitionDelay: `${i * 0.1}s` }}>
-                            <div className="aspect-video overflow-hidden">
-                                <img src={app.img} alt={app.name} className="w-full h-full object-cover" />
-                            </div>
-                            <div className="p-6">
-                                <div className="flex items-center gap-3 mb-3">
-                                    {app.logo ? (
-                                        <img src={app.logo} className="w-10 h-10 rounded-xl" alt={`${app.name} logo`} />
-                                    ) : (
-                                        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: app.color }}>
-                                            <i className={`fa-solid ${app.icon} text-white`}></i>
-                                        </div>
-                                    )}
-                                    <h3 className="text-xl font-semibold">{app.name}</h3>
-                                </div>
-                                <p className="text-sm text-[color:var(--muted)] mb-4">{app.desc}</p>
-                                <div className="flex gap-2 text-xs">
-                                    {app.tags.map(tag => <span key={tag} className="px-3 py-1 rounded-full bg-white/5 border border-[color:var(--line)]">{tag}</span>)}
-                                </div>
-                            </div>
-                        </a>
-                    ))}
+                <p className="text-base text-white/80 font-medium mb-3">
+                  Quit smoking, one day at a time.
+                </p>
+                <p className="text-sm text-white/60 leading-relaxed mb-6">
+                  SoQuit helps users track smoke-free streaks, understand craving patterns by hour of day, and watch real health and financial milestones add up—without guilt mechanics, account walls, or ad trackers.
+                </p>
+
+                <ul className="space-y-2.5 mb-8">
+                  {soquitCapabilities.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-white/70">
+                      <Check size={14} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={studioConfig.playStoreSoquitUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary-amber px-6 py-3 rounded-xl text-sm"
+                  >
+                    Get on Google Play
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                  <Link to="/work/soquit" className="btn-secondary-black px-5 py-3 rounded-xl text-sm">
+                    Read case study
+                  </Link>
                 </div>
+              </div>
+
+              <div className="lg:col-span-7 flex justify-center">
+                <div className="w-full max-w-[290px]">
+                  <MobileWidget item={soquitMediaSlot} featured />
+                </div>
+              </div>
             </div>
-        </section>
-    )
+          </div>
+        </div>
+      </section>
+
+      {/* ALL 4 IN-HOUSE STUDIO APPS */}
+      <section id="portfolio" className="py-20 md:py-28 px-6 border-b border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-2xl mb-12">
+            <h2
+              className="display font-bold text-white leading-[1.05]"
+              style={{ fontSize: 'clamp(1.9rem, 4vw, 3.25rem)' }}
+            >
+              Our <span className="text-accent">4 studio apps.</span>
+            </h2>
+            <p className="text-sm sm:text-base text-white/65 mt-3 leading-relaxed">
+              Every app we ship in-house sharpens our design, store compliance, and offline architecture for client builds.
+            </p>
+          </div>
+
+          <div data-apps-reveal className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {studioApps.map((app) => (
+              <div
+                key={app.id}
+                data-apps-item
+                className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-black border ${
+                  app.isPlaceholder ? 'border-dashed border-white/18' : 'border-white/14'
+                }`}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4 mb-5">
+                    <div className="flex items-center gap-3.5">
+                      {app.icon ? (
+                        <img
+                          src={app.icon}
+                          alt={app.iconAlt}
+                          width="48"
+                          height="48"
+                          loading="lazy"
+                          decoding="async"
+                          className="w-12 h-12 rounded-xl object-cover shrink-0"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl border border-white/15 bg-white/[0.02] flex items-center justify-center font-mono-tech text-xs text-accent shrink-0">
+                          {app.slot}
+                        </div>
+                      )}
+                      <div>
+                        <h3 className="text-xl font-semibold text-white">{app.name}</h3>
+                        <p className="font-mono-tech text-xs text-white/50 mt-0.5">
+                          {app.platform}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-mono-tech text-xs text-accent shrink-0">
+                      {app.status}
+                    </span>
+                  </div>
+
+                  <p className="text-sm font-medium text-white/85 mb-2">{app.tagline}</p>
+                  <p className="text-sm text-white/60 leading-relaxed mb-5">{app.description}</p>
+                </div>
+
+                <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono-tech text-[11px] text-white/50">
+                    {app.highlights.join(' · ')}
+                  </span>
+
+                  {app.storeUrl ? (
+                    <div className="flex items-center gap-3">
+                      {app.caseStudyPath && (
+                        <Link
+                          to={app.caseStudyPath}
+                          className="text-xs font-medium text-white/75 hover:text-white transition-colors"
+                        >
+                          Case study
+                        </Link>
+                      )}
+                      <a
+                        href={app.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                      >
+                        {app.storeLabel}
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    </div>
+                  ) : (
+                    <span className="font-mono-tech text-xs text-white/40">{app.storeLabel}</span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CLIENT BUILD ARCHETYPES */}
+      <section className="py-20 md:py-28 px-6 border-b border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-2xl mb-12">
+            <h2
+              className="display font-bold text-white leading-[1.05]"
+              style={{ fontSize: 'clamp(1.9rem, 4vw, 3.25rem)' }}
+            >
+              What we build for <span className="text-accent">founder teams.</span>
+            </h2>
+            <p className="text-sm sm:text-base text-white/65 mt-3 leading-relaxed">
+              Every client build uses one of three tested engineering architectures—so you get predictable Friday drops instead of custom boilerplate delays.
+            </p>
+          </div>
+
+          <div
+            data-apps-reveal
+            className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/10 border border-white/10 rounded-2xl overflow-hidden"
+          >
+            {studioBlueprints.map(({ code, Icon, title, desc, stack }) => (
+              <div key={code} data-apps-item className="bg-black p-7 sm:p-8 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="font-mono-tech text-xs text-accent">{code}</span>
+                    <Icon size={18} className="text-white/55" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-3">{title}</h3>
+                  <p className="text-sm text-white/60 leading-relaxed mb-6">{desc}</p>
+                </div>
+
+                <div>
+                  <p className="font-mono-tech text-[11px] text-white/50 mb-5">
+                    {stack.join(' · ')}
+                  </p>
+                  <Link
+                    to="/#hire"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-accent hover:underline"
+                  >
+                    Scope this architecture <ArrowRight size={13} aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEXT RELEASE IN LAB */}
+      <section className="py-20 px-6">
+        <div className="max-w-4xl mx-auto rounded-2xl border border-dashed border-white/18 bg-black p-8 sm:p-12 text-center">
+          <div className="inline-flex items-center gap-2 font-mono-tech text-xs text-accent mb-4">
+            <ShieldCheck size={14} aria-hidden="true" />
+            <span>In the studio lab</span>
+          </div>
+          <h2 className="display text-2xl sm:text-3xl font-bold text-white mb-3">
+            More studio apps ship only when they feel effortless.
+          </h2>
+          <p className="text-sm text-white/60 max-w-md mx-auto mb-7 leading-relaxed">
+            Want us to engineer yours next? Share a short brief and we'll map your launch window in 24 hours.
+          </p>
+          <Link to="/#hire" className="btn-primary-amber px-6 py-3 rounded-xl text-sm">
+            Start a project <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+    </div>
+  )
 }
